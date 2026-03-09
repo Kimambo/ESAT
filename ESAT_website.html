@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESAT — Environmental and Social Action in Tanzania</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest:  #1a3a2a;
+    --moss:    #2d5a3d;
+    --fern:    #4a7c59;
+    --leaf:    #6aab7b;
+    --sage:    #a8c5a0;
+    --mist:    #e8f0e4;
+    --cream:   #f7f4ee;
+    --earth:   #8b6f47;
+    --clay:    #c4956a;
+    --gold:    #d4a843;
+    --charcoal:#2a2a2a;
+    --text:    #1e2d1e;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── Noise texture overlay ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: .35;
+  }
+
+  /* ═══════════════ NAV ═══════════════ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(26,58,42,0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(106,171,123,0.2);
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 1rem; text-decoration: none;
+  }
+  .nav-logo-badge {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--leaf), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900; font-size: 1.1rem; color: white;
+    flex-shrink: 0;
+  }
+  .nav-logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; font-weight: 700; color: white;
+    line-height: 1.1;
+  }
+  .nav-logo-sub { font-family: 'DM Sans', sans-serif; font-size: .65rem; color: var(--sage); font-weight: 400; letter-spacing: .08em; }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: rgba(255,255,255,.8); text-decoration: none;
+    font-size: .85rem; font-weight: 500; letter-spacing: .04em;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    background: var(--gold); color: var(--forest);
+    padding: .6rem 1.5rem; border-radius: 2rem;
+    font-size: .85rem; font-weight: 600; text-decoration: none;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(212,168,67,.4); }
+
+  /* ═══════════════ HERO ═══════════════ */
+  .hero {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 80% 60% at 60% 40%, rgba(45,90,61,.7) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 80% at 10% 80%, rgba(26,58,42,.9) 0%, transparent 60%),
+      linear-gradient(160deg, var(--forest) 0%, #0d2218 100%);
+    display: flex; align-items: center;
+    padding: 8rem 4rem 4rem;
+    position: relative; overflow: hidden;
+  }
+
+  /* Decorative circles */
+  .hero::before {
+    content: '';
+    position: absolute; right: -10%; top: 10%;
+    width: 55vw; height: 55vw; border-radius: 50%;
+    border: 1px solid rgba(106,171,123,.15);
+    animation: pulse 8s ease-in-out infinite;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; right: -5%; top: 15%;
+    width: 42vw; height: 42vw; border-radius: 50%;
+    border: 1px solid rgba(212,168,67,.12);
+    animation: pulse 8s ease-in-out infinite .5s;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+
+  .hero-leaves {
+    position: absolute; right: 5%; top: 50%; transform: translateY(-50%);
+    width: 42%; opacity: .18;
+    font-size: 18rem; line-height: 1; text-align: center;
+    user-select: none; pointer-events: none;
+    filter: blur(1px);
+  }
+
+  .hero-content { position: relative; z-index: 2; max-width: 700px; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(106,171,123,.15); border: 1px solid rgba(106,171,123,.3);
+    color: var(--sage); padding: .4rem 1rem; border-radius: 2rem;
+    font-size: .78rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase;
+    margin-bottom: 1.8rem;
+    animation: fadeUp .8s ease both;
+  }
+  .hero-tag span { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 5.5vw, 5.5rem);
+    line-height: 1.05; font-weight: 900;
+    color: white; margin-bottom: 1.5rem;
+    animation: fadeUp .8s .15s ease both;
+  }
+  .hero h1 em { color: var(--leaf); font-style: italic; }
+  .hero-desc {
+    font-size: 1.1rem; line-height: 1.75;
+    color: rgba(255,255,255,.7); max-width: 560px;
+    margin-bottom: 2.5rem;
+    animation: fadeUp .8s .3s ease both;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; animation: fadeUp .8s .45s ease both; }
+  .btn-primary {
+    background: var(--gold); color: var(--forest);
+    padding: .9rem 2rem; border-radius: 2rem;
+    font-weight: 700; font-size: .95rem; text-decoration: none;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(212,168,67,.5); }
+  .btn-outline {
+    border: 1px solid rgba(255,255,255,.3); color: white;
+    padding: .9rem 2rem; border-radius: 2rem;
+    font-weight: 500; font-size: .95rem; text-decoration: none;
+    transition: background .2s, border-color .2s;
+  }
+  .btn-outline:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.5); }
+
+  .hero-stats {
+    display: flex; gap: 3rem; margin-top: 4rem;
+    animation: fadeUp .8s .6s ease both;
+  }
+  .stat-item { }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; font-weight: 900; color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label { font-size: .78rem; color: rgba(255,255,255,.5); letter-spacing: .06em; text-transform: uppercase; margin-top: .25rem; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ═══════════════ SECTION SHARED ═══════════════ */
+  section { padding: 7rem 4rem; }
+  .section-tag {
+    display: inline-block; font-size: .75rem; font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase;
+    color: var(--fern); margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 3.5vw, 3.2rem);
+    font-weight: 900; line-height: 1.15;
+    color: var(--forest); margin-bottom: 1.25rem;
+  }
+  .section-lead {
+    font-size: 1.05rem; line-height: 1.8;
+    color: #4a5a4a; max-width: 620px;
+  }
+  .divider {
+    width: 64px; height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--leaf));
+    border-radius: 2px; margin: 1.5rem 0;
+  }
+
+  /* ═══════════════ PREAMBLE / ABOUT ═══════════════ */
+  .about {
+    background: white;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center;
+  }
+  .about-visual {
+    position: relative;
+  }
+  .about-card-main {
+    background: linear-gradient(135deg, var(--forest), var(--moss));
+    border-radius: 2rem; padding: 3rem;
+    color: white; position: relative; overflow: hidden;
+  }
+  .about-card-main::before {
+    content: '🌿';
+    position: absolute; right: -1rem; bottom: -1rem;
+    font-size: 9rem; opacity: .08;
+    transform: rotate(-20deg);
+  }
+  .about-card-main blockquote {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.35rem; line-height: 1.65;
+    font-style: italic; color: rgba(255,255,255,.92);
+    position: relative; z-index: 1;
+  }
+  .about-card-main cite {
+    display: block; margin-top: 1.5rem;
+    font-family: 'DM Sans', sans-serif; font-style: normal;
+    font-size: .8rem; color: var(--sage); letter-spacing: .06em;
+  }
+  .about-accent {
+    position: absolute; bottom: -1.5rem; right: -1.5rem;
+    width: 140px; background: var(--gold);
+    border-radius: 1rem; padding: 1.2rem 1.5rem; text-align: center;
+    box-shadow: 0 16px 40px rgba(212,168,67,.4);
+  }
+  .about-accent strong { display: block; font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:900; color:var(--forest); }
+  .about-accent span { font-size:.72rem; color:var(--forest); font-weight:600; letter-spacing:.05em; }
+
+  /* ═══════════════ VISION & MISSION ═══════════════ */
+  .vm-section {
+    background: var(--mist);
+  }
+  .vm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; margin-top: 4rem; }
+  .vm-card {
+    background: white; border-radius: 1.5rem; padding: 3rem;
+    border: 1px solid rgba(106,171,123,.15);
+    position: relative; overflow: hidden;
+    transition: transform .3s, box-shadow .3s;
+  }
+  .vm-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(26,58,42,.12); }
+  .vm-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+  .vm-card.vision::before { background: linear-gradient(90deg, var(--leaf), var(--gold)); }
+  .vm-card.mission::before { background: linear-gradient(90deg, var(--gold), var(--clay)); }
+  .vm-icon {
+    width: 56px; height: 56px; border-radius: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; margin-bottom: 1.5rem;
+  }
+  .vm-card.vision .vm-icon { background: rgba(106,171,123,.12); }
+  .vm-card.mission .vm-icon { background: rgba(212,168,67,.12); }
+  .vm-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 700;
+    color: var(--forest); margin-bottom: 1rem;
+  }
+  .vm-card p { font-size: .98rem; line-height: 1.8; color: #4a5a4a; }
+
+  /* ═══════════════ OBJECTIVES ═══════════════ */
+  .objectives { background: var(--forest); }
+  .objectives .section-title { color: white; }
+  .objectives .section-tag { color: var(--sage); }
+  .objectives .section-lead { color: rgba(255,255,255,.65); }
+  .objectives .divider { background: linear-gradient(90deg, var(--gold), var(--leaf)); }
+  .obj-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8rem;
+    margin-top: 4rem;
+  }
+  .obj-card {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(106,171,123,.15);
+    border-radius: 1.5rem; padding: 2.2rem;
+    transition: background .3s, transform .3s;
+    position: relative;
+  }
+  .obj-card:hover { background: rgba(255,255,255,.1); transform: translateY(-4px); }
+  .obj-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem; font-weight: 900;
+    color: rgba(212,168,67,.25); line-height: 1;
+    margin-bottom: .5rem;
+  }
+  .obj-card h4 {
+    font-size: .95rem; font-weight: 600; color: var(--leaf);
+    margin-bottom: .75rem; letter-spacing: .02em;
+  }
+  .obj-card p { font-size: .88rem; line-height: 1.7; color: rgba(255,255,255,.6); }
+
+  /* ═══════════════ FOCUS AREAS ═══════════════ */
+  .focus { background: white; }
+  .focus-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 4rem; }
+  .focus-item {
+    text-align: center; padding: 2.5rem 1.5rem;
+    background: var(--mist); border-radius: 1.5rem;
+    transition: transform .3s, background .3s, box-shadow .3s;
+    cursor: default;
+  }
+  .focus-item:hover {
+    background: var(--forest); transform: translateY(-8px);
+    box-shadow: 0 20px 50px rgba(26,58,42,.25);
+  }
+  .focus-item:hover .focus-icon-wrap { background: rgba(212,168,67,.2); }
+  .focus-item:hover .focus-label { color: white; }
+  .focus-item:hover .focus-desc { color: rgba(255,255,255,.6); }
+  .focus-icon-wrap {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: rgba(106,171,123,.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; margin: 0 auto 1.2rem;
+    transition: background .3s;
+  }
+  .focus-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; font-weight: 700;
+    color: var(--forest); margin-bottom: .5rem;
+    transition: color .3s;
+  }
+  .focus-desc {
+    font-size: .8rem; line-height: 1.6; color: #6a7a6a;
+    transition: color .3s;
+  }
+
+  /* ═══════════════ CREDENTIALS / REGISTRATION ═══════════════ */
+  .credentials { background: var(--mist); }
+  .cred-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 4rem; align-items: start; }
+  .cred-table {
+    background: white; border-radius: 1.5rem; overflow: hidden;
+    border: 1px solid rgba(106,171,123,.2);
+    box-shadow: 0 8px 32px rgba(26,58,42,.08);
+  }
+  .cred-table-header {
+    background: linear-gradient(135deg, var(--forest), var(--moss));
+    padding: 1.5rem 2rem; color: white;
+    font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700;
+    display: flex; align-items: center; gap: .75rem;
+  }
+  .cred-row {
+    display: grid; grid-template-columns: 1fr 1.5fr;
+    border-bottom: 1px solid rgba(106,171,123,.1);
+  }
+  .cred-row:last-child { border-bottom: none; }
+  .cred-key {
+    padding: 1rem 1.5rem; font-size: .82rem; font-weight: 600;
+    color: var(--fern); letter-spacing: .04em;
+    background: rgba(106,171,123,.05);
+    border-right: 1px solid rgba(106,171,123,.1);
+  }
+  .cred-val {
+    padding: 1rem 1.5rem; font-size: .88rem; color: var(--charcoal);
+    font-weight: 500;
+  }
+  .cred-badge {
+    background: linear-gradient(135deg, var(--forest), var(--moss));
+    border-radius: 1.5rem; padding: 2.5rem;
+    color: white; text-align: center;
+  }
+  .cred-badge-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+  .cred-badge h3 {
+    font-family: 'Playfair Display', serif; font-size: 1.4rem;
+    font-weight: 700; margin-bottom: .75rem;
+  }
+  .cred-badge p { font-size: .88rem; line-height: 1.7; color: rgba(255,255,255,.7); margin-bottom: 1.5rem; }
+  .cred-badge-pill {
+    display: inline-block; background: var(--gold);
+    color: var(--forest); padding: .5rem 1.5rem; border-radius: 2rem;
+    font-weight: 700; font-size: .85rem;
+  }
+
+  /* ═══════════════ CONTACT ═══════════════ */
+  .contact {
+    background: linear-gradient(160deg, var(--forest) 0%, #0d2218 100%);
+    position: relative; overflow: hidden;
+  }
+  .contact::before {
+    content: '';
+    position: absolute; left: -20%; bottom: -20%;
+    width: 70vw; height: 70vw; border-radius: 50%;
+    background: radial-gradient(circle, rgba(106,171,123,.08) 0%, transparent 70%);
+  }
+  .contact .section-title { color: white; }
+  .contact .section-tag { color: var(--sage); }
+  .contact .section-lead { color: rgba(255,255,255,.65); }
+  .contact .divider { background: linear-gradient(90deg, var(--gold), var(--leaf)); }
+  .contact-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+    margin-top: 4rem; position: relative; z-index: 1;
+  }
+  .contact-item {
+    display: flex; gap: 1.2rem; align-items: flex-start;
+    margin-bottom: 2rem;
+  }
+  .contact-icon {
+    width: 48px; height: 48px; border-radius: 1rem; flex-shrink: 0;
+    background: rgba(106,171,123,.15); border: 1px solid rgba(106,171,123,.3);
+    display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+  }
+  .contact-item h4 { font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--sage); margin-bottom: .3rem; }
+  .contact-item p { font-size: .95rem; color: rgba(255,255,255,.85); line-height: 1.5; }
+  .contact-form {
+    background: rgba(255,255,255,.05); border: 1px solid rgba(106,171,123,.2);
+    border-radius: 1.5rem; padding: 2.5rem;
+  }
+  .contact-form h3 {
+    font-family: 'Playfair Display', serif; font-size: 1.4rem;
+    color: white; margin-bottom: 1.5rem;
+  }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%; background: rgba(255,255,255,.08);
+    border: 1px solid rgba(106,171,123,.25); border-radius: .75rem;
+    padding: .85rem 1rem; color: white; font-family: 'DM Sans', sans-serif;
+    font-size: .9rem; outline: none;
+    transition: border-color .2s, background .2s;
+  }
+  .form-group input::placeholder, .form-group textarea::placeholder { color: rgba(255,255,255,.35); }
+  .form-group input:focus, .form-group textarea:focus {
+    border-color: var(--leaf); background: rgba(255,255,255,.12);
+  }
+  .form-group textarea { min-height: 100px; resize: vertical; }
+  .form-group select option { background: var(--forest); color: white; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .btn-submit {
+    width: 100%; background: var(--gold); color: var(--forest);
+    border: none; padding: 1rem; border-radius: .75rem;
+    font-family: 'DM Sans', sans-serif; font-size: .95rem;
+    font-weight: 700; cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(212,168,67,.4); }
+
+  /* ═══════════════ FOOTER ═══════════════ */
+  footer {
+    background: #0a1a10; padding: 3rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid rgba(106,171,123,.1);
+    flex-wrap: wrap; gap: 1.5rem;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 900; color: white;
+  }
+  .footer-logo span { color: var(--gold); }
+  .footer-copy { font-size: .8rem; color: rgba(255,255,255,.4); }
+  .footer-links { display: flex; gap: 2rem; }
+  .footer-links a { font-size: .8rem; color: rgba(255,255,255,.5); text-decoration: none; transition: color .2s; }
+  .footer-links a:hover { color: var(--sage); }
+
+  /* ═══════════════ SCROLL ANIMATIONS ═══════════════ */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: .1s; }
+  .reveal-delay-2 { transition-delay: .2s; }
+  .reveal-delay-3 { transition-delay: .3s; }
+  .reveal-delay-4 { transition-delay: .4s; }
+
+  /* ═══════════════ RESPONSIVE ═══════════════ */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 5rem 1.5rem; }
+    .hero { padding: 7rem 1.5rem 4rem; }
+    .about, .vm-grid, .cred-grid, .contact-grid { grid-template-columns: 1fr; }
+    .obj-grid { grid-template-columns: 1fr 1fr; }
+    .focus-grid { grid-template-columns: 1fr 1fr; }
+    .hero-stats { gap: 1.5rem; }
+    .hero-leaves { display: none; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     NAV
+══════════════════════════════ -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-badge">E</div>
+    <div class="nav-logo-text">
+      ESAT
+      <div class="nav-logo-sub">Environmental & Social Action in Tanzania</div>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#vision">Vision &amp; Mission</a></li>
+    <li><a href="#objectives">Objectives</a></li>
+    <li><a href="#focus">Focus Areas</a></li>
+    <li><a href="#credentials">Credentials</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Get Involved</a>
+</nav>
+
+<!-- ══════════════════════════════
+     HERO
+══════════════════════════════ -->
+<section class="hero" id="home">
+  <div class="hero-leaves">🌿🌱</div>
+  <div class="hero-content">
+    <div class="hero-tag"><span></span> Registered NGO · Tanzania</div>
+    <h1>Where <em>Communities</em><br>and Ecosystems<br>Coexist</h1>
+    <p class="hero-desc">Environmental and Social Action in Tanzania (ESAT) is a catalyst for community-led conservation, climate resilience, and sustainable livelihoods across Tanzania's most ecologically critical regions.</p>
+    <div class="hero-btns">
+      <a href="#about" class="btn-primary">Discover Our Work</a>
+      <a href="#contact" class="btn-outline">Partner With Us</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">5</div>
+        <div class="stat-label">Core Objectives</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">8+</div>
+        <div class="stat-label">Focus Sectors</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Community Impact</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     ABOUT / PREAMBLE
+══════════════════════════════ -->
+<section class="about" id="about">
+  <div class="about-visual reveal">
+    <div class="about-card-main">
+      <blockquote>"ESAT will act as a catalyst in fueling economic growth of mostly remote communities who are dependent on natural resources and who are most affected by its continued depletion and extinction."</blockquote>
+      <cite>— ESAT Founding Preamble</cite>
+    </div>
+    <div class="about-accent">
+      <strong>Est.</strong>
+      <span>Tanzania</span>
+    </div>
+  </div>
+  <div class="reveal reveal-delay-2">
+    <div class="section-tag">About ESAT</div>
+    <h2 class="section-title">Acting for People<br>and Planet</h2>
+    <div class="divider"></div>
+    <p class="section-lead" style="margin-bottom:1.5rem;">Critical land use changes across Tanzania's natural ecosystems — forests, water bodies, wildlife habitats, and biodiversity — have pushed them to endangered states. ESAT was founded to reverse this trend.</p>
+    <p class="section-lead">We empower remote communities by generating locally-led research, providing evidence-based conservation solutions, and building climate resilience. Through collaboration with governments, private sector, and civil society, ESAT drives the systemic social changes needed for people and nature to thrive together.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     VISION & MISSION
+══════════════════════════════ -->
+<section class="vm-section" id="vision">
+  <div style="text-align:center;">
+    <div class="section-tag reveal">Our Guiding Principles</div>
+    <h2 class="section-title reveal">Vision &amp; Mission</h2>
+    <div class="divider reveal" style="margin:1.5rem auto;"></div>
+  </div>
+  <div class="vm-grid">
+    <div class="vm-card vision reveal reveal-delay-1">
+      <div class="vm-icon">🌍</div>
+      <h3>Vision Statement</h3>
+      <p>A Tanzania where communities and ecosystems coexist in harmony through inclusive, climate-resilient systems and sustainable practices that uplift holistic wellbeing and safeguard the environment for future generations.</p>
+    </div>
+    <div class="vm-card mission reveal reveal-delay-2">
+      <div class="vm-icon">🎯</div>
+      <h3>Mission Statement</h3>
+      <p>To generate evidence through research, transform lives through capacity building, and to influence systemic changes through policy engagement, advocacy, and partnerships.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     OBJECTIVES
+══════════════════════════════ -->
+<section class="objectives" id="objectives">
+  <div class="section-tag">What We Set Out to Do</div>
+  <h2 class="section-title">Organisational Objectives</h2>
+  <div class="divider"></div>
+  <p class="section-lead">Five strategic objectives drive every programme, partnership, and research initiative ESAT undertakes.</p>
+  <div class="obj-grid">
+    <div class="obj-card reveal reveal-delay-1">
+      <div class="obj-num">01</div>
+      <h4>Leadership &amp; Expertise</h4>
+      <p>Foster self-sustaining expertise in leadership, mentoring, and coaching, with a focus on effective natural resources management.</p>
+    </div>
+    <div class="obj-card reveal reveal-delay-2">
+      <div class="obj-num">02</div>
+      <h4>Research &amp; Innovation</h4>
+      <p>Provide solutions to challenges related to natural resource management through research, designing innovative interventions and capacity building.</p>
+    </div>
+    <div class="obj-card reveal reveal-delay-3">
+      <div class="obj-num">03</div>
+      <h4>Community Wellbeing</h4>
+      <p>Enhance community well-being by promoting sustainable practices on the use and management of natural resources.</p>
+    </div>
+    <div class="obj-card reveal reveal-delay-1">
+      <div class="obj-num">04</div>
+      <h4>Multi-Sector Engagement</h4>
+      <p>Engage with government, private sector, non-governmental organisations, and the general public in matters related to natural resources development.</p>
+    </div>
+    <div class="obj-card reveal reveal-delay-2" style="grid-column: 2 / span 2;">
+      <div class="obj-num">05</div>
+      <h4>Networking &amp; Partnerships</h4>
+      <p>Foster networking and partnerships with local, national, and international organisations to scale up efforts in environmental management, fish farming, forest and wildlife protection, beekeeping, ecotourism, mining, tourism, and agriculture.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     FOCUS AREAS
+══════════════════════════════ -->
+<section class="focus" id="focus">
+  <div class="section-tag reveal">Sectors of Impact</div>
+  <h2 class="section-title reveal">Our Focus Areas</h2>
+  <div class="divider reveal"></div>
+  <p class="section-lead reveal">ESAT operates across eight interconnected domains, recognising that ecological and community health are inseparable.</p>
+  <div class="focus-grid">
+    <div class="focus-item reveal reveal-delay-1">
+      <div class="focus-icon-wrap">🌲</div>
+      <div class="focus-label">Forest Protection</div>
+      <div class="focus-desc">Conservation and sustainable management of Tanzania's critical forest ecosystems and biodiversity.</div>
+    </div>
+    <div class="focus-item reveal reveal-delay-2">
+      <div class="focus-icon-wrap">🐠</div>
+      <div class="focus-label">Fish Farming</div>
+      <div class="focus-desc">Sustainable aquaculture practices that support food security and community livelihoods.</div>
+    </div>
+    <div class="focus-item reveal reveal-delay-3">
+      <div class="focus-icon-wrap">🦁</div>
+      <div class="focus-label">Wildlife Conservation</div>
+      <div class="focus-desc">Protecting wildlife and their habitats through community-based monitoring and advocacy.</div>
+    </div>
+    <div class="focus-item reveal reveal-delay-4">
+      <div class="focus-icon-wrap">🍯</div>
+      <div class="focus-label">Beekeeping</div>
+      <div class="focus-desc">Promoting apiculture as a sustainable livelihood that incentivises forest protection.</div>
+    </div>
+    <div class="focus-item reveal reveal-delay-1">
+      <div class="focus-icon-wrap">🏔️</div>
+      <div class="focus-label">Ecotourism</div>
+      <div class="focus-desc">Developing community-led ecotourism models that generate income while conserving nature.</div>
+    </div>
+    <div class="focus-item reveal reveal-delay-2">
+      <div class="focus-icon-wrap">⛏️</div>
+      <div class="focus-label">Responsible Mining</div>
+      <div class="focus-desc">Advocating for environmentally responsible mining practices and community benefit-sharing.</div>
+    </div>
+    <div class="focus-item reveal reveal-delay-3">
+      <div class="focus-icon-wrap">🌾</div>
+      <div class="focus-label">Sustainable Agriculture</div>
+      <div class="focus-desc">Climate-smart farming practices that improve food security while restoring degraded land.</div>
+    </div>
+    <div class="focus-item reveal reveal-delay-4">
+      <div class="focus-icon-wrap">💧</div>
+      <div class="focus-label">Water Resources</div>
+      <div class="focus-desc">Protecting freshwater ecosystems and promoting equitable access to clean water resources.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     CREDENTIALS
+══════════════════════════════ -->
+<section class="credentials" id="credentials">
+  <div class="section-tag reveal">Legal Standing</div>
+  <h2 class="section-title reveal">Organisation Credentials</h2>
+  <div class="divider reveal"></div>
+  <p class="section-lead reveal">ESAT is a formally registered non-governmental organisation operating under Tanzanian law, committed to transparency, accountability, and good governance.</p>
+  <div class="cred-grid">
+    <div class="cred-table reveal reveal-delay-1">
+      <div class="cred-table-header">🏛️ Registration Details</div>
+      <div class="cred-row">
+        <div class="cred-key">Full Name</div>
+        <div class="cred-val">Environmental and Social Action in Tanzania</div>
+      </div>
+      <div class="cred-row">
+        <div class="cred-key">Acronym</div>
+        <div class="cred-val">ESAT</div>
+      </div>
+      <div class="cred-row">
+        <div class="cred-key">Organisation Type</div>
+        <div class="cred-val">Non-Governmental Organisation (NGO)</div>
+      </div>
+      <div class="cred-row">
+        <div class="cred-key">Country of Registration</div>
+        <div class="cred-val">United Republic of Tanzania</div>
+      </div>
+      <div class="cred-row">
+        <div class="cred-key">Regulatory Authority</div>
+        <div class="cred-val">NGO Coordination Board, Tanzania</div>
+      </div>
+      <div class="cred-row">
+        <div class="cred-key">Operating Scope</div>
+        <div class="cred-val">National (with international partnerships)</div>
+      </div>
+      <div class="cred-row">
+        <div class="cred-key">Sector</div>
+        <div class="cred-val">Environment, Natural Resources &amp; Community Development</div>
+      </div>
+      <div class="cred-row">
+        <div class="cred-key">Key Legislation</div>
+        <div class="cred-val">NGO Act (Cap. 56), Tanzania</div>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <div class="cred-badge" style="margin-bottom:2rem;">
+        <div class="cred-badge-icon">🌿</div>
+        <h3>Committed to Transparency</h3>
+        <p>ESAT operates under the highest standards of organisational governance, financial accountability, and beneficiary-centred programme delivery in line with Tanzanian NGO law and international development best practices.</p>
+        <span class="cred-badge-pill">Registered &amp; Compliant</span>
+      </div>
+      <div style="background:white; border-radius:1.5rem; padding:2rem; border:1px solid rgba(106,171,123,.2);">
+        <h4 style="font-family:'Playfair Display',serif; font-size:1.1rem; color:var(--forest); margin-bottom:1rem;">Governance Principles</h4>
+        <div style="display:flex; flex-direction:column; gap:.75rem;">
+          <div style="display:flex; gap:.75rem; align-items:center; font-size:.9rem; color:#4a5a4a;">
+            <span style="color:var(--leaf); font-size:1.1rem;">✓</span> Evidence-based programming
+          </div>
+          <div style="display:flex; gap:.75rem; align-items:center; font-size:.9rem; color:#4a5a4a;">
+            <span style="color:var(--leaf); font-size:1.1rem;">✓</span> Community-led and locally rooted
+          </div>
+          <div style="display:flex; gap:.75rem; align-items:center; font-size:.9rem; color:#4a5a4a;">
+            <span style="color:var(--leaf); font-size:1.1rem;">✓</span> Gender-inclusive governance
+          </div>
+          <div style="display:flex; gap:.75rem; align-items:center; font-size:.9rem; color:#4a5a4a;">
+            <span style="color:var(--leaf); font-size:1.1rem;">✓</span> Annual financial reporting
+          </div>
+          <div style="display:flex; gap:.75rem; align-items:center; font-size:.9rem; color:#4a5a4a;">
+            <span style="color:var(--leaf); font-size:1.1rem;">✓</span> Independent board oversight
+          </div>
+          <div style="display:flex; gap:.75rem; align-items:center; font-size:.9rem; color:#4a5a4a;">
+            <span style="color:var(--leaf); font-size:1.1rem;">✓</span> Stakeholder accountability mechanisms
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     CONTACT
+══════════════════════════════ -->
+<section class="contact" id="contact">
+  <div class="section-tag">Reach Out</div>
+  <h2 class="section-title">Get In Touch</h2>
+  <div class="divider"></div>
+  <p class="section-lead">Whether you are a potential partner, donor, researcher, or community member — we want to hear from you. Together, we can build a more resilient Tanzania.</p>
+  <div class="contact-grid">
+    <div>
+      <div class="contact-item reveal">
+        <div class="contact-icon">📍</div>
+        <div>
+          <h4>Location</h4>
+          <p>Tanzania, East Africa</p>
+        </div>
+      </div>
+      <div class="contact-item reveal reveal-delay-1">
+        <div class="contact-icon">📧</div>
+        <div>
+          <h4>Email</h4>
+          <p>info@esat-tz.org</p>
+        </div>
+      </div>
+      <div class="contact-item reveal reveal-delay-2">
+        <div class="contact-icon">🌐</div>
+        <div>
+          <h4>Website</h4>
+          <p>www.esat-tz.org</p>
+        </div>
+      </div>
+      <div class="contact-item reveal reveal-delay-3">
+        <div class="contact-icon">🤝</div>
+        <div>
+          <h4>Partnerships</h4>
+          <p>Local, national &amp; international organisations welcome</p>
+        </div>
+      </div>
+      <div style="margin-top:2.5rem;" class="reveal reveal-delay-4">
+        <p style="font-size:.85rem; color:rgba(255,255,255,.5); line-height:1.7;">ESAT welcomes collaboration with governments, civil society organisations, research institutions, the private sector, and international development partners committed to environmental sustainability and community wellbeing in Tanzania.</p>
+      </div>
+    </div>
+    <div class="contact-form reveal reveal-delay-2">
+      <h3>Send Us a Message</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <input type="text" placeholder="First Name">
+        </div>
+        <div class="form-group">
+          <input type="text" placeholder="Last Name">
+        </div>
+      </div>
+      <div class="form-group">
+        <input type="email" placeholder="Email Address">
+      </div>
+      <div class="form-group">
+        <input type="text" placeholder="Organisation (optional)">
+      </div>
+      <div class="form-group">
+        <select>
+          <option value="" disabled selected>Purpose of Contact</option>
+          <option>Partnership Inquiry</option>
+          <option>Research Collaboration</option>
+          <option>Funding / Donation</option>
+          <option>Volunteer / Internship</option>
+          <option>Media &amp; Press</option>
+          <option>General Inquiry</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <textarea placeholder="Your message..."></textarea>
+      </div>
+      <button class="btn-submit" onclick="alert('Thank you for your message. ESAT will respond shortly.')">Send Message →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     FOOTER
+══════════════════════════════ -->
+<footer>
+  <div class="footer-logo">E<span>SAT</span></div>
+  <div class="footer-copy">© 2025 Environmental and Social Action in Tanzania. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="#about">About</a>
+    <a href="#objectives">Objectives</a>
+    <a href="#focus">Focus Areas</a>
+    <a href="#contact">Contact</a>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(el => observer.observe(el));
+
+  // Smooth nav link active state
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) current = s.id; });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--gold)' : '';
+    });
+  });
+</script>
+</body>
+</html>
